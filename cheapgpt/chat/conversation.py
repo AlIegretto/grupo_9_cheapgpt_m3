@@ -22,6 +22,9 @@ class Conversation:
     def add_bot_message(self, content: str) -> None:
         self._append(Message(role="assistant", content=content))
 
+    def clear(self) -> None:
+        self._messages = []
+
     def _append(self, message: Message) -> None:
         self._messages.append(message)
         if len(self._messages) > MAX_HISTORY_MESSAGES:

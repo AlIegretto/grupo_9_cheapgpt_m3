@@ -70,6 +70,8 @@ def create_app(llm: LLMClient | None = None, clock: Callable[[], datetime] = dat
         plan = request.form.get("plan", "gratis")
         is_student = bool(request.form.get("is_student"))
         message = request.form.get("message", "")
+        if bot.handle_command(message) is not None:
+            return render_chat(mood, plan, is_student)
         try:
             remaining = quota.register_message(CHAT_USER_ID, plan, is_student)
         except (QuotaExceededError, ValueError) as exc:
