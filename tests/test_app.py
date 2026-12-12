@@ -53,6 +53,19 @@ def test_post_chat_with_invalid_plan_shows_error():
     assert "Plan invalido" in response.get_data(as_text=True)
 
 
+def test_chat_commands_reply_without_using_quota():
+    client = _app_on(1)
+    help_body = client.post("/", data={"mood": "chistoso", "plan": "gratis", "message": "/ayuda"}).get_data(as_text=True)
+    assert "/reiniciar" in help_body
+    assert "sarcastico" in help_body
+    client.post("/", data={"mood": "chistoso", "plan": "gratis", "message": "hola"})
+    reset_body = client.post("/", data={"mood": "chistoso", "plan": "gratis", "message": "/reiniciar"}).get_data(as_text=True)
+    assert "Conversacion reiniciada" in reset_body
+    assert "Tu asistente de confianza" not in reset_body
+    body = client.post("/", data={"mood": "chistoso", "plan": "gratis", "message": "hola"}).get_data(as_text=True)
+    assert "Te quedan 2 mensaje(s) hoy" in body
+
+
 def test_post_complaint(client):
     ok = client.post(
         "/reclamo",
