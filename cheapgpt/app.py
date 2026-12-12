@@ -33,6 +33,9 @@ SEVERITY_LABELS = {
 
 CHAT_USER_ID = "web"
 
+INSULTS = ("tonto", "inutil", "malo")
+INSULT_ERROR = "Somos baratos, pero sensibles. Sin insultos, por favor."
+
 
 def create_app(llm: LLMClient | None = None, clock: Callable[[], datetime] = datetime.now) -> Flask:
     app = Flask(__name__)
@@ -70,6 +73,8 @@ def create_app(llm: LLMClient | None = None, clock: Callable[[], datetime] = dat
         plan = request.form.get("plan", "gratis")
         is_student = bool(request.form.get("is_student"))
         message = request.form.get("message", "")
+        if any(insult in message.lower() for insult in INSULTS):
+            return render_chat(mood, plan, is_student, error=INSULT_ERROR)
         try:
             remaining = quota.register_message(CHAT_USER_ID, plan, is_student)
         except (QuotaExceededError, ValueError) as exc:
