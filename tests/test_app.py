@@ -53,6 +53,17 @@ def test_post_chat_with_invalid_plan_shows_error():
     assert "Plan invalido" in response.get_data(as_text=True)
 
 
+@pytest.mark.parametrize("message", ["eres tonto", "Que INUTIL", "MALO"])
+def test_post_chat_with_insult_shows_error_without_using_quota(message):
+    client = _app_on(1)
+    form = {"mood": "chistoso", "plan": "gratis"}
+    body = client.post("/", data={**form, "message": message}).get_data(as_text=True)
+    assert "Somos baratos, pero sensibles. Sin insultos, por favor." in body
+    assert "Tu asistente de confianza" not in body
+    body = client.post("/", data={**form, "message": "hola"}).get_data(as_text=True)
+    assert "Te quedan 3 mensaje(s) hoy" in body
+
+
 def test_post_complaint(client):
     ok = client.post(
         "/reclamo",
