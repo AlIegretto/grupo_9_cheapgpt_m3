@@ -53,6 +53,17 @@ def test_post_chat_with_invalid_plan_shows_error():
     assert "Plan invalido" in response.get_data(as_text=True)
 
 
+@pytest.mark.parametrize("message, kept", [("   ", False), ("a" * 501, True)])
+def test_post_chat_with_invalid_message_does_not_use_quota(message, kept):
+    client = _app_on(1)
+    form = {"mood": "chistoso", "plan": "gratis"}
+    body = client.post("/", data={**form, "message": message}).get_data(as_text=True)
+    assert "Error" in body
+    assert ("a" * 501 in body) is kept
+    body = client.post("/", data={**form, "message": "hola"}).get_data(as_text=True)
+    assert "Te quedan 3 mensaje(s) hoy" in body
+
+
 def test_post_complaint(client):
     ok = client.post(
         "/reclamo",
